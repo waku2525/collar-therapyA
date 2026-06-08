@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YearsHappycolor | Happyスイッチ診断</title>
+    <style>
+        :root {
+            --primary-bg: #f0f9f8; 
+            --accent-green: #7fbcb0; 
+            --card-bg: #ffffff;
+            --text-color: #3e4a48;
+            --year-box: #fff9f0;
+            --monthly-box: #e8f5f3;
+            --daily-box: #f9fdfd;
+        }
+
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; 
+            line-height: 1.6; color: var(--text-color); max-width: 600px; margin: 0 auto; padding: 20px; background-color: var(--primary-bg); 
+        }
+
+        .container { 
+            background: var(--card-bg); padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(127, 188, 176, 0.2); 
+        }
+
+        h1 { text-align: center; color: var(--accent-green); font-size: 1.6rem; margin-bottom: 5px; }
+        p.intro { font-size: 0.9rem; color: #6a7d7a; text-align: center; margin-bottom: 30px; }
+
+        .form-group { margin-bottom: 25px; background: #fdfdfd; padding: 15px; border-radius: 12px; border: 1px solid #eef7f6; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; color: var(--accent-green); }
+        input[type="date"] { width: 100%; padding: 12px; border: 2px solid #e0eeec; border-radius: 10px; box-sizing: border-box; font-size: 1rem; margin-bottom: 10px; }
+        .date-hint { font-size: 0.75rem; color: #999; margin-top: -5px; margin-bottom: 10px; display: block; }
+
+        button { 
+            width: 100%; padding: 18px; background-color: var(--accent-green); border: none; border-radius: 10px; 
+            color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: 0.3s; 
+        }
+        button:hover { background-color: #68a398; transform: translateY(-2px); }
+        
+        #result { display: none; margin-top: 35px; border-top: 2px solid #eef7f6; padding-top: 25px; }
+        
+        .section { margin-bottom: 25px; padding: 20px; border-radius: 15px; border: 1px solid #e0eeec; }
+        .section-year { background-color: var(--year-box); border: 2px solid #ffedcc; }
+        .section-monthly { background-color: var(--monthly-box); }
+        .section-daily { background-color: var(--daily-box); border: 2px solid var(--accent-green); }
+
+        .bottle-container { display: flex; justify-content: center; margin: 15px 0; }
+        .css-bottle {
+            width: 55px; height: 90px;
+            border-radius: 10px;
+            border: 1.5px solid #ccc;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #fff;
+            position: relative;
+        }
+        .css-bottle::after {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(120deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 50%);
+            pointer-events: none;
+        }
+        .bottle-upper, .bottle-lower { height: 50%; width: 100%; }
+
+        .result-title { font-weight: bold; color: #444; font-size: 1.1rem; margin-bottom: 10px; display: block; text-align: center; }
+        .label-tag { font-size: 0.75rem; background: #fff; padding: 2px 8px; border-radius: 5px; color: var(--accent-green); font-weight: bold; margin-bottom: 15px; display: inline-block; border: 1px solid #e0eeec; }
+
+        .happy-box { background: rgba(255, 255, 255, 0.7); border-left: 4px solid #f06292; padding: 15px; margin-top: 10px; border-radius: 0 10px 10px 0; }
+        .warning-box { background: rgba(255, 255, 255, 0.7); border-left: 4px solid #ffc107; padding: 15px; margin-top: 10px; border-radius: 0 10px 10px 0; font-size: 0.85rem; }
+        
+        .kyon-msg { font-size: 0.95rem; font-style: italic; color: #d81b60; font-weight: bold; margin-top: 15px; display: block; text-align: center; line-height: 1.8; }
+
+        .section-d { text-align: center; background-color: #f0f4f4; padding: 30px; margin-top: 40px; border-radius: 15px; }
+        .btn-line { display: block; margin-top: 15px; padding: 15px; background-color: #06C755; color: #fff; text-decoration: none; border-radius: 10px; font-weight: bold; transition: 0.3s; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>YearsHappycolor</h1>
+    <p class="intro">あなたの「Happyスイッチ」をオンにする！<br>色と数字の診断ツール</p>
+    
+    <div class="form-group">
+        <label for="birthday">① あなたの生年月日</label>
+        <input type="date" id="birthday" required>
+        
+        <label for="check-date">② 診断したい日（リハーサルの日）</label>
+        <input type="date" id="check-date">
+        <span class="date-hint">※空欄にすると「今日」を診断します</span>
+    </div>
+    
+    <button onclick="diagnose()">未来の扉をひらく（Happyリハーサルへ）</button>
+
+    <div id="result">
+        <div class="section section-year" id="res-year">
+            <span class="label-tag" id="year-label">2026年のイヤーボトル</span>
+            <span class="result-title">この一年のあなたのテーマ</span>
+            <div class="bottle-container"><div class="css-bottle"><div id="year-up" class="bottle-upper"></div><div id="year-low" class="bottle-lower"></div></div></div>
+            <div class="happy-box" id="year-happy"></div>
+            <div class="warning-box" id="year-warning"></div>
+        </div>
+
+        <div class="section section-monthly">
+            <span class="label-tag" id="monthly-label">今月のHappyメッセージ</span>
+            <span class="result-title">この時期、あなたが輝くための「魔法の色」</span>
+            <div class="bottle-container"><div class="css-bottle"><div id="monthly-up" class="bottle-upper"></div><div id="monthly-low" class="bottle-lower"></div></div></div>
+            <div class="happy-box" id="monthly-happy"></div>
+            <div class="warning-box" id="monthly-warning"></div>
+            <span class="kyon-msg">色と数字と楽しく向き合ってきたkyonには感じます！<br>あなたにはその力がもう備わっています！</span>
+        </div>
+
+        <div class="section section-daily">
+            <span class="label-tag" id="daily-date-label"></span>
+            <span class="result-title">その日のデイリーヒント</span>
+            <div class="bottle-container"><div class="css-bottle"><div id="daily-up" class="bottle-upper"></div><div id="daily-low" class="bottle-lower"></div></div></div>
+            <div class="happy-box" id="daily-happy"></div>
+            <div class="warning-box" id="daily-warning"></div>
+        </div>
+
+        <div class="section-d">
+            <p>一生モノのHappy体質へ。<br>あなたの人生をフルリハーサルしましょう！</p>
+            <a href="https://n543evlp.autosns.app/line" class="btn-line" target="_blank">公式LINE登録はこちら</a>
+        </div>
+    </div>
+</div>
+
+<script>
+const cp = {
+    blue: "#005EB8", deepMagenta: "#4D0035", green: "#007A33", 
+    yellow: "#FFCD00", gold: "#FFB81C", red: "#C8102E", 
+    turquoise: "#00B5AD", clear: "#F2F2F2", pink: "#EFB1B1", 
+    violet: "#7D55C7", orange: "#FF671F", olive: "#808000"
+};
+
+// ボトル名を完全に除外しました
+const data = {
+    1: { u: cp.blue, l: cp.deepMagenta, h: "自信を持って決断を下し、周囲をリードしているあなたが見えます！", w: "謙虚さを忘れずに。" },
+    2: { u: cp.blue, l: cp.blue, h: "最高のサポート役として感謝されています。平和な人間関係が築けていますね。", w: "自分の平和も大切に。" },
+    3: { u: cp.blue, l: cp.green, h: "正直な思いを伝えることで深い信頼で結ばれています。心地よい毎日ですね。", w: "一人の時間を意識的に作って。" },
+    4: { u: cp.yellow, l: cp.gold, h: "あなたの知性が多くの人を笑顔にしています！", w: "「8割の出来でOK」と自分に合格点を。" },
+    5: { u: cp.yellow, l: cp.red, h: "新しい扉を次々と開いています。活気ある毎日ですね。", w: "まず自分を信じることから始めて。" },
+    6: { u: cp.red, l: cp.red, h: "溢れるエネルギーを実感できていますね！", w: "堅実な足元固めも忘れずに。" },
+    7: { u: cp.yellow, l: cp.green, h: "落ち着いた判断力で、最善の道を選択できていますね。", w: "深呼吸して自分の内側へ戻りましょう。" },
+    8: { u: cp.yellow, l: cp.blue, h: "あなたの器用さが多方面で認められていますね！", w: "やるべきことの優先順位を明確に。" },
+    9: { u: cp.turquoise, l: cp.green, h: "独創的なアイデアが形になり、センスが輝いていますね。", w: "現実的なタスクも大切に。" },
+    10: { u: cp.green, l: cp.turquoise, h: "運命のサイクルが好転し、素晴らしいチャンスが舞い込んでいます。", w: "不要なものは思い切って手放して。" },
+    11: { u: cp.clear, l: cp.pink, h: "あなたの優しさが誰かの心を救っていますよ。", w: "自分自身のケアを最優先に。" },
+    12: { u: cp.clear, l: cp.blue, h: "軽やかに新しいステージへ進んでいます。", w: "心の平和を取り戻して。" },
+    13: { u: cp.clear, l: cp.green, h: "素晴らしい再スタートが切れましたね！", w: "過去のパターンに固執しないこと。" },
+    14: { u: cp.clear, l: cp.gold, h: "あなたの言葉に重みが加わり、深い信頼を得ています。", w: "柔軟な対話を心がけて。" },
+    15: { u: cp.clear, l: cp.violet, h: "やりがいと豊かさを同時に受け取っています。", w: "休息も質の高い奉仕の一部です。" },
+    16: { u: cp.violet, l: cp.violet, h: "迷いのない強さを持ち、軽やかに日々を過ごせています。", w: "感じたことをそのまま行動に移して。" },
+    17: { u: cp.green, l: cp.violet, h: "あなたの発信が希望の光となって広がっていますね。", w: "これからの計画を語るエネルギーに変えて。" },
+    18: { u: cp.yellow, l: cp.violet, h: "揺るぎない自信を持てえていますね。", w: "信頼できる人にだけは心を開いて。" },
+    19: { u: cp.red, l: cp.violet, h: "地に足のついた生活の中で、安心感を手に入れています。", w: "成果は堂々と周りに見せていきましょう。" },
+    20: { u: cp.blue, l: cp.pink, h: "未来へのワクワクが止まりませんね！", w: "今の幸せに意識を向けて。" },
+    21: { u: cp.green, l: cp.pink, h: "最高の人間関係に包まれ、心が満たされています。", w: "自分への愛をまず満たすことを優先して。" },
+    22: { u: cp.yellow, l: cp.pink, h: "希望に満ちた活動が始まっています。", w: "固定観念に縛られないこと。" },
+    23: { u: cp.rose, l: cp.pink, h: "自己愛が深まり、内側から輝きが溢れています。", w: "自分を厳しく評価しすぎないで。" },
+    24: { u: cp.violet, l: cp.turquoise, h: "新しいコミュニケーションの形が見つかります。", w: "言葉の裏にある感情を大切に。" },
+    25: { u: cp.purple, l: cp.magenta, h: "心身のバランスが整い、エネルギーが満ちてきます。", w: "焦らず自分のペースを守って。" },
+    26: { u: cp.orange, l: cp.orange, h: "ショックを吸収し、穏やかな日常を取り戻せます。", w: "過去の感情を優しく手放して。" },
+    27: { u: cp.red, l: cp.green, h: "自分の情熱と決断を信じて進める時期です。", w: "周囲との調和も意識しましょう。" },
+    28: { u: cp.green, l: cp.red, h: "直感に従うことで、豊かさが舞い込みます。", w: "感情の波に飲み込まれないように。" },
+    29: { u: cp.red, l: cp.blue, h: "困難を乗り越える勇気が湧いてきます。", w: "力みすぎず、柔軟さを忘れないで。" },
+    30: { u: cp.blue, l: cp.red, h: "あなたの理想が現実の形になり始めています。", w: "足元の小さな幸せを大切に。" }
+};
+
+function sumDigits(n) {
+    let s = String(n).split('').reduce((a, b) => a + Number(b), 0);
+    return s > 9 ? String(s).split('').reduce((a, b) => a + Number(b), 0) : s;
+}
+
+function getBottleNum(num) {
+    let n = num;
+    while (n > 30) n -= 30;
+    return n <= 0 ? 1 : n;
+}
+
+function diagnose() {
+    const bdayInput = document.getElementById('birthday').value;
+    if (!bdayInput) return alert("生年月日を入力してください");
+    const bDate = new Date(bdayInput);
+    const m = bDate.getMonth() + 1, d = bDate.getDate();
+    const checkDateInput = document.getElementById('check-date').value;
+    const targetDate = checkDateInput ? new Date(checkDateInput) : new Date();
+    const targetY = targetDate.getFullYear(), targetM = targetDate.getMonth() + 1, targetD = targetDate.getDate();
+
+    const yearNum = getBottleNum(sumDigits(targetY + m + d));
+    const monthlyNum = getBottleNum(yearNum + targetM);
+    const dailyNum = getBottleNum(yearNum + targetM + sumDigits(targetD));
+
+    const setSect = (id, bNum) => {
+        const b = data[bNum];
+        document.getElementById(id + '-up').style.backgroundColor = b.u;
+        document.getElementById(id + '-low').style.backgroundColor = b.l;
+        document.getElementById(id + '-happy').innerHTML = "<strong>【Happyリハーサル】</strong><br>" + b.h;
+        document.getElementById(id + '-warning').innerHTML = "<strong>【注意点】</strong><br>" + b.w;
+    };
+
+    setSect('year', yearNum);
+    setSect('monthly', monthlyNum);
+    setSect('daily', dailyNum);
+
+    document.getElementById('year-label').innerText = `${targetY}年のイヤーボトル`;
+    document.getElementById('monthly-label').innerText = `${targetM}月のHappyメッセージ`;
+    document.getElementById('daily-date-label').innerText = `${targetM}月${targetD}日のメッセージ`;
+    document.getElementById('result').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('res-year').offsetTop - 20, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
